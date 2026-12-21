@@ -7,7 +7,7 @@ Snapshot date: 2026-12-21. This is the blueprint version of the model. The layer
 | Lane | Who | Sandbox | Host mutation | Work |
 | --- | --- | --- | --- | --- |
 | Chief | Unsandboxed TUI session on the host | None | Only approved host changes and centralised tooling installs | Plans, briefs, launches workers, triages asks, edits docs/skills/config, performs read-only host inspection, reviews and merges PRs |
-| Sandboxed worker | Fresh agent launched by the Chief, resolved from the worker registry | nono profile | None; no sudo, no secrets, no host write | Repo implementation and verification that can run inside nono |
+| Sandboxed worker | Fresh agent on pi (default), omp, or agy, launched by the Chief and resolved from the worker registry | nono profile | None; no sudo, no secrets, no host write | Repo implementation and verification that can run inside nono |
 | VM / rollout verifier | Disposable VM or explicitly scoped rollout agent, followed by a fresh read-only verifier | VM or scoped host agent | Only the approved rollout scope | Privileged tests, nested sandbox/mount/namespace checks, container runtimes, real host services, live provider calls, systemd, and anything blocked by nono |
 
 ### Chief
@@ -24,6 +24,7 @@ The Chief is the host orchestrator. It has host authority and coordination respo
 ### Sandboxed worker
 
 - Runs inside nono with the shared profile. No host write, no sudo, no secrets, and no read access to denied paths.
+- Supported worker harnesses are pi (default), omp (MCP/goal/todo-heavy work), and agy (Antigravity CLI, for harder problems). All are resolved from `$HOME/.agents/workers.toml` and launched inside the shared nono profile through their shims; agy follows the same nono profile and shim pattern as pi and is selected explicitly.
 - Owns repo implementation and verification that can run inside nono: edit files in a worktree, run root-free tests and checks, capture evidence, commit on the branch.
 - Never runs installers, never invokes `sudo`, and never works around a denial.
 - When a privileged command is genuinely needed, the worker queues it with `sudo-request` and reports it to the Chief. When a capability is missing, the worker reports the exact denial and sandbox diagnostic to the Chief; the Chief owns ordinary profile changes.
