@@ -29,7 +29,7 @@ The Chief has host authority, so its job is coordination rather than implementat
 - Read the operating contract and verification skills before dispatching work.
 - Run the repo-readiness gate and write a fresh-worker brief with a finish condition and evidence path.
 - Resolve the worker from the registry, launch it through the multiplexer, record the handle and pane, and end the turn.
-- Triage routine ask-queue requests with the ask-answer helper; escalate only real trade-offs to the owner.
+- Let the 30s ask-queue watcher run `ask-answer.sh auto` for routine deterministic triage, handle remaining asks with the ask-answer helper, and escalate only real trade-offs to the owner.
 - Inspect host state read-only, make approved host changes through the sudo-request flow, and install centralised tooling once.
 - Review builder and verifier reports, open or merge PRs after a fresh verifier passes, record the landing, tear down finished panes, stop worker-only watchers, and update the board.
 
@@ -37,7 +37,7 @@ Handoff and memory are not auto-loaded. After appointment, restart, compaction, 
 
 Pi live-work tools are `TaskCreate`, `TaskUpdate`, and `TaskList`; the standing board lives in the rpiv-todo `todo`. Moshi work uses `moshi-hook chief tasks|agents|timers|read`, and `/chief-handoff` writes the compaction handoff.
 
-Supported worker harnesses are pi (default), omp (MCP/goal/todo-heavy work), and agy (Antigravity CLI, for harder problems). Worker harness selection comes from `$HOME/.agents/workers.toml`, whose default is `pi`; all three are resolved from the registry and launched inside the shared nono profile through their shims. agy follows the same nono profile and shim pattern as pi and is selected explicitly. Resolve the worker with `python3 $HOME/.agents/skills/chief-dispatch/scripts/workers.py resolve --role builder --project <repo>`. Explicit `--worker <name>` overrides `[projects]`, then `[roles]`, then `default`, and the selected worker's `agent` is the first argument to `moshi-hook chief launch <agent> <dir> "<brief>"`.
+Supported worker harnesses are pi (default), omp (MCP/goal/todo-heavy work), and agy (Antigravity CLI, for harder problems). Worker harness selection comes from `$HOME/.agents/workers.toml`, whose default is `pi`; all three are resolved from the registry and launched inside the shared nono profile through their shims. agy follows the same nono profile and shim pattern as pi and is selected explicitly; the shared profile grants `$HOME/.config/antigravity` and a read-only `$HOME/.gemini` for agy's startup extension scan, agy stores its OAuth token in the file store `~/.gemini/antigravity-cli/antigravity-oauth-token-unified` because the sandbox has no keyring, and the agy shim exports `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1` unless set. Resolve the worker with `python3 $HOME/.agents/skills/chief-dispatch/scripts/workers.py resolve --role builder --project <repo>`. Explicit `--worker <name>` overrides `[projects]`, then `[roles]`, then `default`, and the selected worker's `agent` is the first argument to `moshi-hook chief launch <agent> <dir> "<brief>"`.
 
 The Chief never implements project code. Every code change is delegated to a fresh worker so the author and the verifier are separate agents and the context that wrote the change is discardable.
 
@@ -55,7 +55,8 @@ Workers are fresh agents on pi (default), omp (MCP/goal/todo-heavy work), or agy
 - language package caches and tool configuration needed to run tests;
 - read-only access to the repo trees, shared skills, and selected local runtime sockets;
 - network access through the approval/proxy layer;
-- selected environment variables required by the worker harness.
+- selected environment variables required by the worker harness;
+- for agy, `$HOME/.config/antigravity` (owner-approved OAuth/session store) and a read-only `$HOME/.gemini` for its startup extension scan, whose contents are only the already-granted subpaths plus the 0-byte `antigravity-unified-session` marker. The agy shim exports `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1` unless set so agy uses its file token store `~/.gemini/antigravity-cli/antigravity-oauth-token-unified`; the keyring is unavailable in the sandbox.
 
 The profile does **not** grant the whole home directory. Sandbox filesystem rules cannot carve denies out of a granted parent, so a broad parent grant would expose denied paths such as keyrings, proxy state, and agent state. Narrow grants keep those paths unreachable.
 
@@ -72,9 +73,9 @@ Workers run root-free checks, write evidence under `verification/artifacts/`, an
 - appends each decision to a hash-chained audit log;
 - can append a denied-decision hint so the worker sees the owner-supplied denial reason without exposing the audit log.
 
-The Chief triages routine requests with the ask-answer helper (`pending`, `show`, `grant`, `deny`). Trade-offs go to the owner through a card. The queue is intentionally file-backed and local; there is no network path from a worker to the proxy's state or secrets.
+The 30s `credgate ask-queue` watcher runs `ask-answer.sh auto`, which deterministically grants read-only non-secret reads allowlisted from `host/agent-profile.json`'s `filesystem.read` / `read_file` lists, denies secret and deny paths, non-read operations, writes outside `$WORKDIR` and `/tmp`, and unknown capabilities, and cards ambiguous reads or broad parent paths through the existing `card` path. The Chief still handles asks manually with the ask-answer helper (`pending`, `show`, `grant`, `deny`), and trade-offs go to the owner through a card. The queue is intentionally file-backed and local; there is no network path from a worker to the proxy's state or secrets.
 
-Root commands are a separate queue. `sudo-request` records the exact argv for owner review and never executes it. See [authority-model.md](authority-model.md).
+Root commands are a separate queue. `sudo-request` records the exact argv for owner review and never executes it; after approval the Chief opens a visible `hc` pane for the owner to type the password. See [authority-model.md](authority-model.md).
 
 ## moshi/hc multiplexer daemons
 
@@ -85,7 +86,7 @@ The multiplexer layer keeps the Chief asynchronous:
 - Timers and reminders use the same daemon instead of background shell loops.
 - `hc` inventories panes. Teardown is explicit: `hc kill <pane>` then `hc rm <pane>` for a finished builder or verifier pane after the unit lands and the live task closes.
 - A tidy CLI on a user timer is the backstop for idle panes, not the primary teardown path. It proves continuous idle time, checks identity immediately before closing, and respects a memory guard.
-- `chief-ops watch start|stop` arms and cancels the two worker-only Moshi watchers: `credgate ask-queue` every 30s with label `credgate ask-queue`, and `nono policy requests` every 1m with label `nono policy requests`. Arming is label-idempotent and defaults to a `--for 2h` expiry fallback so a missed stop lapses. Start on the first worker dispatch and stop after the last worker is torn down. No worker means no watcher, and these two are not armed by hand with a 24h window. Earlier versions ran both checks for 24h regardless of activity and woke the Chief while idle.
+- `chief-ops watch start|stop` arms and cancels the two worker-only Moshi watchers: `credgate ask-queue` every 30s with label `credgate ask-queue` (it runs `ask-answer.sh auto`), and `nono policy requests` every 1m with label `nono policy requests`. Arming is label-idempotent and defaults to a `--for 2h` expiry fallback so a missed stop lapses. Start on the first worker dispatch and stop after the last worker is torn down. No worker means no watcher, and these two are not armed by hand with a 24h window. Earlier versions ran both checks for 24h regardless of activity and woke the Chief while idle.
 
 These daemons hold live agent facts (panes, sessions, running tasks). They do not hold repo facts or workflow state.
 

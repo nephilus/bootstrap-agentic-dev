@@ -54,7 +54,7 @@ Logs are a design input, not a permanent license. If an audit shows a new class 
 
 ## Current runtime and state
 
-The live Chief runtime is Pi 1.10.0 (`$HOME/.moshi/chief`, profile model `deepseek-flash`, thinking high), with omp dormant at `$HOME/.omp/profiles/chief`. This opencode starter stays the ruleset shape for the unsandboxed TUI orchestrator. State and watcher paths follow the current setup: the standing board is `$HOME/.local/state/omp-project-status/board.json` with rolling history in `board-history.db`, the slim workflow ledger is `$HOME/.local/state/chief-ops/state.json`, and the two Moshi watchers (`credgate ask-queue` every 30s and `nono policy requests` every 1m) are armed only while workers are active via `chief-ops watch start|stop` with a default `--for 2h` expiry fallback. There is no `state.board`, no `events.jsonl`, and no manual 24h watcher window.
+The live Chief runtime is Pi 1.10.0 (`$HOME/.moshi/chief`, profile model `deepseek-flash`, thinking high), with omp dormant at `$HOME/.omp/profiles/chief`. This opencode starter stays the ruleset shape for the unsandboxed TUI orchestrator. State and watcher paths follow the current setup: the standing board is `$HOME/.local/state/omp-project-status/board.json` with rolling history in `board-history.db`, the slim workflow ledger is `$HOME/.local/state/chief-ops/state.json`, and the two Moshi watchers (`credgate ask-queue` every 30s, which runs `ask-answer.sh auto`, and `nono policy requests` every 1m) are armed only while workers are active via `chief-ops watch start|stop` with a default `--for 2h` expiry fallback. There is no `state.board`, no `events.jsonl`, and no manual 24h watcher window.
 
 ## How to audit the ruleset
 
