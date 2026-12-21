@@ -1,0 +1,37 @@
+# Chief worker registry.
+# Copy to $HOME/.agents/workers.toml and edit for your host.
+#
+# Resolution order for each launch:
+#   explicit task override (--worker <name>) > [projects] match > [roles] match > default
+#
+# The selected worker's `agent` is passed as the first argument to:
+#   moshi-hook chief launch <agent> <dir> "<task>"
+# Chief records the selected worker in the live task description.
+#
+# Validate and resolve before dispatch:
+#   python3 $HOME/.agents/skills/chief-dispatch/scripts/workers.py validate
+#   python3 $HOME/.agents/skills/chief-dispatch/scripts/workers.py resolve --role builder --project <repo>
+
+schema = 1
+
+# Default worker when no project/role/explicit override applies.
+default = "worker-a"
+
+[workers.worker-a]
+agent = "worker-a"
+label = "Worker A"
+notes = "Default boxed worker. Runs inside the sandbox profile with file, edit, shell, web, and process-only background tools. Use for builders and verifiers."
+
+[workers.worker-b]
+agent = "worker-b"
+label = "Worker B"
+notes = "Optional second boxed worker with extra tool surfaces such as MCP, todo, and full background tasks. Use only when a work unit needs those surfaces or a project overrides it."
+
+[roles]
+builder = "worker-a"
+verifier = "worker-a"
+
+# Optional per-project overrides. Keys are repo basenames or owner/repo.
+# Example:
+# [projects."<project>"]
+# worker = "worker-b"

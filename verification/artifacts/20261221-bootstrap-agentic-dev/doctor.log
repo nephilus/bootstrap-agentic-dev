@@ -1,0 +1,70 @@
+PASS scratch repo copy exists and is separate from the repo
+PASS evidence dir exists
+PASS python3 on PATH
+PASS node on PATH
+PASS node version >= 18
+PASS git on PATH
+PASS scripts/audit.sh executable
+PASS enforce/evidence-check.mjs executable
+PASS .pstack/evidence.yml strict: true
+PASS evidence workflow runs evidence-check.mjs
+PASS PR template has mandatory pstack sections
+PASS SKILL.md has Launch section
+PASS SKILL.md has Doctor section
+PASS SKILL.md has Drive section
+PASS SKILL.md has Evidence section
+PASS SKILL.md has Cleanup section
+PASS SKILL.md has Helpers section
+PASS feature map index and at least one feature file present
+PASS verification helper scripts present
+PASS: required file exists: README.md
+PASS: required file exists: docs/architecture.md
+PASS: required file exists: docs/authority-model.md
+PASS: required file exists: docs/permissions.md
+PASS: required file exists: docs/workflow.md
+PASS: required file exists: docs/auditing.md
+PASS: required file exists: templates/opencode/opencode.json
+PASS: required file exists: templates/opencode/cli.json
+PASS: required file exists: templates/agents/AGENTS.md
+PASS: required file exists: templates/agents/workers.toml
+PASS: required file exists: templates/systemd/agent-hook.service
+PASS: required file exists: templates/systemd/local-web-client.service
+PASS: required file exists: templates/systemd/tidy.service
+PASS: required file exists: templates/systemd/tidy.timer
+PASS: required file exists: templates/nono/README.md
+PASS: required file exists: scripts/audit.sh
+PASS: required file exists: provenance.json
+PASS: valid JSON: templates/opencode/opencode.json
+PASS: valid JSON: templates/opencode/cli.json
+PASS: valid JSON: provenance.json
+PASS: opencode template has providers/permissions/policies/agents
+PASS: opencode template uses placeholder provider API key
+PASS: opencode template uses literal none for local provider
+PASS: workers.toml has default
+PASS: workers.toml has [workers.<name>]
+PASS: workers.toml has [roles]
+PASS: workers.toml documents [projects] override shape
+PASS: AGENTS template covers finish condition
+PASS: AGENTS template covers visual proof
+PASS: AGENTS template covers fresh workers
+PASS: AGENTS template covers branch and PR
+PASS: AGENTS template covers evidence gate
+PASS: AGENTS template covers host safety
+PASS: AGENTS template covers sudo-request
+PASS: AGENTS template covers nono denial handling
+PASS: AGENTS template covers skill routing
+PASS: templates/systemd/agent-hook.service uses %h placeholder
+PASS: templates/systemd/agent-hook.service has no literal home path
+PASS: templates/systemd/local-web-client.service uses %h placeholder
+PASS: templates/systemd/local-web-client.service has no literal home path
+PASS: templates/systemd/tidy.service uses %h placeholder
+PASS: templates/systemd/tidy.service has no literal home path
+PASS: templates/systemd/tidy.timer uses %h placeholder
+PASS: templates/systemd/tidy.timer has no literal home path
+PASS: templates/nono/README.md mentions agent-sandbox
+PASS: templates/nono/README.md mentions credgate
+PASS: templates/nono/README.md mentions ask-answer
+PASS: templates/nono/README.md mentions sudo-request
+PASS: templates and docs check clean (48 checks passed)
+PASS template and doc structure checks pass
+exit=0

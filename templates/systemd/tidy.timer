@@ -1,0 +1,17 @@
+# Example user-level timer for tidy.service.
+# Runs against the tidy CLI under %h/Work/<project>; no home path is hard-coded here.
+# Install as ~/.config/systemd/user/tidy.timer, then:
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now tidy.timer
+#   systemctl --user list-timers tidy.timer
+[Unit]
+Description=Run the idle-pane tidy service every five minutes
+
+[Timer]
+OnCalendar=*:0/5
+Persistent=true
+AccuracySec=30s
+Unit=tidy.service
+
+[Install]
+WantedBy=timers.target
