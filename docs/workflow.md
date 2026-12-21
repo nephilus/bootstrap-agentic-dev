@@ -2,6 +2,14 @@
 
 A work unit is one small branch-and-PR change with a finish condition, a required evidence artifact, and an independent verifier. The Chief coordinates; a fresh sandboxed worker implements; a separate fresh verifier checks the result.
 
+## Chief runtime and state reload
+
+The Chief runs on Pi 1.10.0 in the role folder `$HOME/.moshi/chief` with profile model `deepseek-flash` and thinking high. omp is a dormant fallback at `$HOME/.omp/profiles/chief`. Handoff and memory are not auto-loaded: after appointment, restart, compaction, or `/clear`, run `moshi-hook chief memory` and `moshi-hook chief tasks`, and read the standing board at `$HOME/.local/state/omp-project-status/board.json`.
+
+Pi live-work tools are `TaskCreate`, `TaskUpdate`, and `TaskList`; the standing board lives in the rpiv-todo `todo`. Moshi work uses `moshi-hook chief tasks|agents|timers|read`, and `/chief-handoff` writes the compaction handoff.
+
+`$HOME/.agents/AGENTS.md` is a thin table of contents. Standing rules and the pstack block stay there; detail moved to `$HOME/.agents/docs/`: `howwework.md` (operating contract), `routing.md` (skill routing), `harness-pi-omp.md`, and `harness-opencode.md`. `$HOME/.moshi/chief/MEMORY.md` is the non-transactional note: why the machine and work run as they do, durable project context, and deferred items, pointing at the board and `AGENTS.md`. It holds no board snapshots, PR/SHA/CI status, or dated session logs. `howwework.md` includes the worker-only watchers described in sections 3 and 9.
+
 ## 1. Repo-readiness gate
 
 Before briefing implementation, verification, or shipping work, run:
@@ -45,11 +53,14 @@ A brief also states:
 1. Create or claim the live task and set it `in_progress` with the finish condition before launching anything.
 2. Resolve the worker from the registry:
    `python3 $HOME/.agents/skills/chief-dispatch/scripts/workers.py resolve --role builder --project <repo>`
-   Resolution order is explicit `--worker <name>` > `[projects]` > `[roles]` > `default`.
+   Resolution order is explicit `--worker <name>` > `[projects]` > `[roles]` > `default`. The worker harness comes from `$HOME/.agents/workers.toml`, whose default is `pi`.
 3. Launch:
    `moshi-hook chief launch <agent> <dir> "<brief>"`
    Use the worker's `agent` field as the first argument.
-4. Record the selected worker, agent handle, and pane in the live task, then end the turn. Do not run polling loops, sleeps, or waits. The multiplexer's completion notification wakes the Chief when the worker finishes.
+4. On the first worker dispatch, arm the two worker-only Moshi watchers:
+   `chief-ops watch start`
+   It is label-idempotent, arms `credgate ask-queue` every 30s (label `credgate ask-queue`) and `nono policy requests` every 1m (label `nono policy requests`), and defaults to a `--for 2h` expiry fallback so a missed stop lapses. No worker means no watcher; do not arm these two by hand with a 24h window.
+5. Record the selected worker, agent handle, and pane in the live task, then end the turn. Do not run polling loops, sleeps, or waits. The multiplexer's completion notification wakes the Chief when the worker finishes.
 
 ## 4. Independent fresh verifier
 
@@ -67,7 +78,7 @@ Open the PR ready for review, never as a draft. Title: `type(scope): subject`. B
 
 - `## Finish condition`
 - `## Verification` with at least one resolvable `artifact:` file or URL, `command:` that exists, or local `visual:` item; CI alone is rejected
-- `## Visual proof` with at least one resolved local visual media file under `verification/artifacts/<run-id>/visual-proof/` and an `index.md` naming what each file shows, the capture command and timestamp, and limits
+- `## Visual proof` with at least one resolved local visual media file under `verification/artifacts/<run-id>/visual-proof/` and an `index.md` naming what each file shows, the capture command and timestamp, and limits. The pstack evidence gate requires a resolved `visual:` artifact there plus `index.md`. Render terminal proof with `$HOME/.agents/pstack/enforce/capture-proof terminal`.
 - `## Independent verifier` with `agent/session:` and `verdict: pass`
 - `## Deferrals` (`none — <reason>` if nothing is deferred)
 - `## Layer` (1 loaded every turn, 2 mechanical gate, 3 prose skill)
@@ -97,7 +108,7 @@ After merge, record the landing through the workflow ledger:
 chief-ops record-land --repo <path> --pr <number> --user-visible <yes|no>
 ```
 
-It reads the merged PR and successful main CI through the forge, refuses mismatched or pending PRs, writes the ledger atomically with private modes, and appends an event. Overrides require both an override actor and an override reason. It does not reset maintenance outcomes.
+It reads the merged PR and successful main CI through the forge, refuses mismatched or pending PRs, writes the slim ledger (`$HOME/.local/state/chief-ops/state.json`) atomically with private modes, and records the merged PR number and SHA in place. There is no `events.jsonl` and no board inside the ledger. Overrides require both an override actor and an override reason. It does not reset maintenance outcomes.
 
 ## 9. Teardown panes
 
@@ -110,9 +121,11 @@ hc rm <pane>
 
 Confirm the pane is idle/finished and is not the Chief or an active builder/verifier first. Do not leave finished panes idle for the tidy timer; the tidy timer is the backstop, not the teardown step. Fresh agents are the default. Reuse a builder within the same active unit only for a fix round when costly state lives in that pane, and never reuse a verifier for the change it verified.
 
+After the last worker is torn down, cancel the worker-only watchers with `chief-ops watch stop`. No worker means no watcher; do not leave the ask-queue and nono policy watchers armed by hand with a 24h window.
+
 ## 10. Board row update
 
-Update the standing board row in the same turn as every handoff, launch, agent report, verifier verdict, merge, or timer change. Rewrite both subject and description in place; do not append logs.
+Update the standing board row in the same turn as every handoff, launch, agent report, verifier verdict, merge, or timer change. Rewrite both subject and description in place; do not append logs. Every board mutation appends one row to `$HOME/.local/state/omp-project-status/board-history.db` (SQLite, built on Node's `node:sqlite`) adjacent to `board.json`, and the same transaction prunes history to the newest 100 events. The board itself is the single standing `board.json`, not `state.board`; there is no `events.jsonl`.
 
 Subject format (roughly 80 characters max, no `#<id>` prefix):
 
@@ -128,4 +141,6 @@ Blockers: <none | one sentence naming the blocker and what unblocks it>
 Next: <one sentence with the recommended next step or owner decision>
 ```
 
-Write `Blockers: none` explicitly when clear. Never set a standing row to `in_progress` or `completed`; live work belongs in live task records. Delete any non-board, duplicate, stale, or completed rows. One pending row per standing project plus one operations row is the whole standing board.
+Write `Blockers: none` explicitly when clear. Never set a standing row to `in_progress` or `completed`; live work belongs in live task records. Delete any non-board, duplicate, stale, or completed rows. One pending row per standing project plus one operations (reminders) row is the whole standing board.
+
+The daily 09:00 Chief review (`$HOME/.moshi/chief/DAILY-REVIEW.md`) writes `$HOME/.moshi/chief/reviews/<YYYY-MM-DD>.md`, cleans the standing board to exactly one pending row per standing project plus one reminders row, and rationalizes `$HOME/.moshi/chief/MEMORY.md` to the why/how note only.

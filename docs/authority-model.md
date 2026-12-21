@@ -14,6 +14,8 @@ Snapshot date: 2026-12-21. This is the blueprint version of the model. The layer
 
 The Chief is the host orchestrator. It has host authority and coordination responsibility, not implementation responsibility.
 
+- Runs as Pi 1.10.0 in `$HOME/.moshi/chief` with profile model `deepseek-flash` and thinking high; omp at `$HOME/.omp/profiles/chief` is the dormant fallback. Handoff and memory are not auto-loaded: after appointment, restart, compaction, or `/clear`, run `moshi-hook chief memory` and `moshi-hook chief tasks` and read the standing board at `$HOME/.local/state/omp-project-status/board.json`.
+- Owns the worker-only watcher lifecycle: `chief-ops watch start` on the first worker dispatch and `chief-ops watch stop` after the last worker is torn down. The two watchers (`credgate ask-queue` every 30s and `nono policy requests` every 1m) run only while workers are active, use a label-idempotent arm with a default `--for 2h` expiry fallback, and are never armed by hand with a 24h window.
 - Edits docs, skills, and config; installs centralised host tooling once; dispatches workers; performs read-only host inspection; reviews and merges PRs.
 - Never implements project code. Every code change goes to a fresh sandboxed worker with a brief that states the finish condition and required evidence.
 - Host mutation is limited to approved changes through the sudo-request flow, centralised tooling install with owner approval, and read-only inspection.
