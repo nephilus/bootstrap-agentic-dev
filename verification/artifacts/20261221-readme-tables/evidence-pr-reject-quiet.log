@@ -1,0 +1,4 @@
+$ node enforce/evidence-check.mjs pr --repo . --body /tmp/verify-bootstrap-agentic-dev-20261221-readme-tables/scratch/pr-missing-visual.md
+FAIL: missing or empty "## Visual proof" section
+
+exit=1 (expected=1)
