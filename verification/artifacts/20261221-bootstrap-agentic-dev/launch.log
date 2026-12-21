@@ -1,0 +1,9 @@
+$ VERIFY_RUN_ID=20261221-bootstrap-agentic-dev bash .agents/skills/verify-bootstrap-agentic-dev/scripts/verify.sh launch
+python3: Python 3.14.10
+node: v26.13.1
+bash: GNU bash, version 5.3.20(1)-release (x86_64-pc-linux-gnu)
+branch: feat/blueprint
+head: eaa0a60
+scratch copy ready: /tmp/verify-bootstrap-agentic-dev-20261221-bootstrap-agentic-dev/scratch/repo
+isolation: scratch copy excludes .git and verification/artifacts
+exit=0 (expected=0)

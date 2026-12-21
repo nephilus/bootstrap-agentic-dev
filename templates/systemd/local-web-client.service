@@ -1,0 +1,18 @@
+# Example user-level unit for a loopback-only local web client or MCP bridge.
+# Install as ~/.config/systemd/user/local-web-client.service.
+# For a system-wide unit add `User=<you>` and `Group=<you>` and replace %h with the home path.
+# Keep secrets out of this file: if the client needs one, point EnvironmentFile at a
+# mode-0600 file under %h/.local/state/<service>/env (never commit that file).
+[Unit]
+Description=Local web client on loopback
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/local-web-client --host 127.0.0.1 --port 8080
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

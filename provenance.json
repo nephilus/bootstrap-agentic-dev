@@ -1,0 +1,77 @@
+{
+  "generated_at": "2026-12-21T08:06:12Z",
+  "blueprint_repo": "nephilus/bootstrap-agentic-dev",
+  "sources": "This repository is the blueprint, not the layer repositories. Each layer entry records the local checkout commit the blueprint was read from on 2026-12-21. The layer repos own their implementation; update these SHAs when re-auditing.",
+  "layers": {
+    "agent-sandbox": {
+      "repo": "nephilus/agent-sandbox",
+      "role": "nono profiles and worker shims, credgate credential proxy, ask-answer queue helper, sudo-request, authority and sandbox docs",
+      "commit": "ffb094a"
+    },
+    "chief-ops": {
+      "repo": "nephilus/chief-ops",
+      "role": "Chief operating contract, workflow ledger, record-land, dispatch gate, board render, project-update, handoff packet and extensions",
+      "commit": "4d165f8"
+    },
+    "pstack-setup": {
+      "repo": "nephilus/pstack-setup",
+      "role": "pstack install, evidence-check gate, capture-proof helper, pre-push gate, PR template and CI evidence workflow",
+      "commit": "946fbe7"
+    },
+    "omp-project-status": {
+      "repo": "nephilus/omp-project-status",
+      "role": "omp project status board extension, migration CLI, and Chief pilot tooling",
+      "commit": "465eb0c"
+    },
+    "opencode-project-status": {
+      "repo": "nephilus/opencode-project-status",
+      "role": "OpenCode project status board plugin and TUI panel",
+      "commit": "5dc0acc"
+    },
+    "hc-tidy": {
+      "repo": "nephilus/hc-tidy",
+      "role": "headless idle pane tidy CLI and systemd timer examples",
+      "commit": "62bccce"
+    }
+  },
+  "references": {
+    "docs/architecture.md": [
+      "agent-sandbox",
+      "chief-ops",
+      "pstack-setup",
+      "omp-project-status",
+      "opencode-project-status",
+      "hc-tidy"
+    ],
+    "docs/authority-model.md": [
+      "agent-sandbox",
+      "chief-ops"
+    ],
+    "docs/permissions.md": [
+      "agent-sandbox",
+      "chief-ops"
+    ],
+    "docs/workflow.md": [
+      "agent-sandbox",
+      "chief-ops",
+      "pstack-setup",
+      "omp-project-status",
+      "opencode-project-status",
+      "hc-tidy"
+    ],
+    "docs/auditing.md": [
+      "agent-sandbox",
+      "chief-ops",
+      "pstack-setup",
+      "omp-project-status",
+      "opencode-project-status",
+      "hc-tidy"
+    ],
+    "templates/nono/README.md": [
+      "agent-sandbox"
+    ],
+    "templates/systemd/tidy.service": [
+      "hc-tidy"
+    ]
+  }
+}

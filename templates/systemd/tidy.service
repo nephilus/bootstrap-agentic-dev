@@ -1,0 +1,16 @@
+# Example user-level oneshot unit for an idle-pane tidy CLI.
+# Install as ~/.config/systemd/user/tidy.service together with tidy.timer.
+# For a system-wide unit add `User=<you>` and `Group=<you>` and replace %h with the home path.
+# Uses absolute node path because systemd user PATH is not the interactive shell PATH.
+[Unit]
+Description=Tidy idle agent panes
+After=agent-hook.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Work/<project>
+Environment=AGENT_HOOK_BIN=%h/.local/bin/agent-hook
+ExecStart=/usr/bin/node %h/Work/<project>/tidy.mjs tidy --idle 30m --confirm all --json
+Nice=10
+MemoryHigh=256M
+MemoryMax=512M

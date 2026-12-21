@@ -1,0 +1,19 @@
+# Example user-level unit for a hook/multiplexer daemon.
+# Install as ~/.config/systemd/user/agent-hook.service and edit the ExecStart path.
+# For a system-wide unit add `User=<you>` and `Group=<you>` and replace %h with the home path.
+# Paths use %h (home) and %t (XDG runtime dir); do not hard-code host or user paths.
+[Unit]
+Description=Agent hook and multiplexer daemon
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/agent-hook serve --socket %t/agent-hook.sock
+Restart=on-failure
+RestartSec=2
+RuntimeDirectory=agent-hook
+RuntimeDirectoryMode=0700
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,346 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "update": "disable",
+  "model": "llm/model-a",
+  "providers": {
+    "llm": {
+      "name": "Local LLM gateway",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://llm.example.invalid/v1",
+        "apiKey": "${LITELLM_API_KEY}"
+      },
+      "models": {
+        "model-a": {
+          "name": "Model A",
+          "limit": {
+            "context": 1000000,
+            "output": 1000000
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "high",
+                "max"
+              ]
+            }
+          }
+        },
+        "model-b": {
+          "name": "Model B",
+          "limit": {
+            "context": 262144
+          },
+          "capabilities": {
+            "input": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "medium",
+                "high"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "local": {
+      "name": "Local inference endpoint",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:4000/v1",
+        "apiKey": "none"
+      },
+      "models": {
+        "local-model": {
+          "name": "Local model",
+          "limit": {
+            "context": 262144
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "medium",
+                "xhigh"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "openai": {
+      "models": {
+        "gpt-model": {
+          "limit": {
+            "context": 272000
+          }
+        }
+      }
+    },
+    "hosted": {
+      "models": {
+        "hosted-model": {
+          "limit": {
+            "context": 500000
+          }
+        }
+      }
+    }
+  },
+  "mcp": {
+    "servers": {
+      "search-mcp": {
+        "type": "remote",
+        "url": "https://mcp.example.invalid/mcp?login"
+      }
+    }
+  },
+  "websearch": {
+    "provider": "search"
+  },
+  "compaction": {
+    "auto": true,
+    "background": false,
+    "buffer": 775000,
+    "keep": {
+      "tokens": 20000
+    }
+  },
+  "permissions": [
+    {
+      "action": "shell",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "edit",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "external_directory",
+      "resource": "$HOME/Work/*",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "/tmp/*",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "/var/tmp/*",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "$HOME/.local/*",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "$HOME/.config/opencode/*",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "$HOME/.agents/*",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "$HOME/.cache/*",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "$HOME/.local/state/agent-hook/*",
+      "effect": "ask"
+    },
+    {
+      "action": "external_directory",
+      "resource": "$HOME/.config/agent-hook/*",
+      "effect": "ask"
+    },
+    {
+      "action": "external_directory",
+      "resource": "$HOME/.config/gh/*",
+      "effect": "ask"
+    },
+    {
+      "action": "external_directory",
+      "resource": "$HOME/.ssh/*",
+      "effect": "ask"
+    },
+    {
+      "action": "read",
+      "resource": "*.env",
+      "effect": "ask"
+    },
+    {
+      "action": "read",
+      "resource": "*.env.*",
+      "effect": "ask"
+    },
+    {
+      "action": "read",
+      "resource": "$HOME/.ssh/*",
+      "effect": "ask"
+    },
+    {
+      "action": "webfetch",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "search-mcp_*",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "subagent",
+      "resource": "*",
+      "effect": "ask"
+    }
+  ],
+  "policies": [
+    {
+      "action": "provider.use",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "provider.use",
+      "resource": "llm",
+      "effect": "allow"
+    },
+    {
+      "action": "provider.use",
+      "resource": "local",
+      "effect": "allow"
+    },
+    {
+      "action": "provider.use",
+      "resource": "openai",
+      "effect": "allow"
+    },
+    {
+      "action": "provider.use",
+      "resource": "hosted",
+      "effect": "allow"
+    },
+    {
+      "action": "mcp.use",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "mcp.use",
+      "resource": "search-mcp",
+      "effect": "allow"
+    },
+    {
+      "action": "plugin.use",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "plugin.use",
+      "resource": "example-suggestions",
+      "effect": "allow"
+    },
+    {
+      "action": "plugin.use",
+      "resource": "$HOME/.config/opencode/plugins/agent-state.js",
+      "effect": "allow"
+    },
+    {
+      "action": "plugin.use",
+      "resource": "$HOME/.config/opencode/plugins/hook-bridge.ts",
+      "effect": "allow"
+    },
+    {
+      "action": "plugin.use",
+      "resource": "$HOME/.config/opencode/plugins/project-status.js",
+      "effect": "allow"
+    },
+    {
+      "action": "plugin.use",
+      "resource": "$HOME/.config/opencode/plugins/chief-handoff.js",
+      "effect": "allow"
+    },
+    {
+      "action": "websearch.use",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "websearch.use",
+      "resource": "search",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:git push *",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:git commit *",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:rm *",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:sudo *",
+      "effect": "deny"
+    }
+  ],
+  "agents": {
+    "reviewer": {
+      "description": "Read-only review subagent: no shell, no edits",
+      "mode": "subagent",
+      "permissions": [
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    }
+  }
+}

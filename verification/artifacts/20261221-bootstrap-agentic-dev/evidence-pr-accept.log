@@ -1,0 +1,4 @@
+$ node enforce/evidence-check.mjs pr --repo . --body /tmp/verify-bootstrap-agentic-dev-20261221-bootstrap-agentic-dev/scratch/pr-good.md
+evidence OK
+
+exit=0 (expected=0)

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "theme": {
+    "name": "default"
+  },
+  "plugins": [
+    "./plugins/example-tui",
+    {
+      "package": "example-suggestions",
+      "options": {
+        "model": "llm/model-a"
+      }
+    }
+  ]
+}
