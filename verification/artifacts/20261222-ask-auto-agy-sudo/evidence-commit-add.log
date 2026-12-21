@@ -1,0 +1,3 @@
+$ git -C . add proof.txt
+
+exit=0 (expected=0)

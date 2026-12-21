@@ -15,7 +15,7 @@ Snapshot date: 2026-12-21. This is the blueprint version of the model. The layer
 The Chief is the host orchestrator. It has host authority and coordination responsibility, not implementation responsibility.
 
 - Runs as Pi 1.10.0 in `$HOME/.moshi/chief` with profile model `deepseek-flash` and thinking high; omp at `$HOME/.omp/profiles/chief` is the dormant fallback. Handoff and memory are not auto-loaded: after appointment, restart, compaction, or `/clear`, run `moshi-hook chief memory` and `moshi-hook chief tasks` and read the standing board at `$HOME/.local/state/omp-project-status/board.json`.
-- Owns the worker-only watcher lifecycle: `chief-ops watch start` on the first worker dispatch and `chief-ops watch stop` after the last worker is torn down. The two watchers (`credgate ask-queue` every 30s and `nono policy requests` every 1m) run only while workers are active, use a label-idempotent arm with a default `--for 2h` expiry fallback, and are never armed by hand with a 24h window.
+- Owns the worker-only watcher lifecycle: `chief-ops watch start` on the first worker dispatch and `chief-ops watch stop` after the last worker is torn down. The two watchers (`credgate ask-queue` every 30s, which runs `ask-answer.sh auto`, and `nono policy requests` every 1m) run only while workers are active, use a label-idempotent arm with a default `--for 2h` expiry fallback, and are never armed by hand with a 24h window.
 - Edits docs, skills, and config; installs centralised host tooling once; dispatches workers; performs read-only host inspection; reviews and merges PRs.
 - Never implements project code. Every code change goes to a fresh sandboxed worker with a brief that states the finish condition and required evidence.
 - Host mutation is limited to approved changes through the sudo-request flow, centralised tooling install with owner approval, and read-only inspection.
@@ -24,7 +24,7 @@ The Chief is the host orchestrator. It has host authority and coordination respo
 ### Sandboxed worker
 
 - Runs inside nono with the shared profile. No host write, no sudo, no secrets, and no read access to denied paths.
-- Supported worker harnesses are pi (default), omp (MCP/goal/todo-heavy work), and agy (Antigravity CLI, for harder problems). All are resolved from `$HOME/.agents/workers.toml` and launched inside the shared nono profile through their shims; agy follows the same nono profile and shim pattern as pi and is selected explicitly.
+- Supported worker harnesses are pi (default), omp (MCP/goal/todo-heavy work), and agy (Antigravity CLI, for harder problems). All are resolved from `$HOME/.agents/workers.toml` and launched inside the shared nono profile through their shims; agy follows the same nono profile and shim pattern as pi and is selected explicitly. The shared profile grants `$HOME/.config/antigravity` (owner-approved agy OAuth/session store) and a read-only `$HOME/.gemini` for agy's startup extension scan (its contents are only already-granted subpaths plus the 0-byte `antigravity-unified-session` marker). agy stores its OAuth token in the file store `~/.gemini/antigravity-cli/antigravity-oauth-token-unified` because the keyring is unavailable in the sandbox, and the agy shim exports `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1` unless set.
 - Owns repo implementation and verification that can run inside nono: edit files in a worktree, run root-free tests and checks, capture evidence, commit on the branch.
 - Never runs installers, never invokes `sudo`, and never works around a denial.
 - When a privileged command is genuinely needed, the worker queues it with `sudo-request` and reports it to the Chief. When a capability is missing, the worker reports the exact denial and sandbox diagnostic to the Chief; the Chief owns ordinary profile changes.
@@ -46,7 +46,13 @@ Rollout verifier report convention:
 
 ## Ask-queue triage
 
-Out-of-grant requests from workers reach the credential proxy and, when not hard-denied, a file-backed ask queue with a ten-minute deadline. The Chief:
+Out-of-grant requests from workers reach the credential proxy and, when not hard-denied, a file-backed ask queue with a ten-minute deadline. The 30s `credgate ask-queue` watcher runs `ask-answer.sh auto [--dry-run]`. It deterministically:
+
+- grants read-only non-secret reads allowlisted from `host/agent-profile.json`'s `filesystem.read` / `read_file` lists;
+- denies secret and deny paths, non-read operations, writes outside `$WORKDIR` and `/tmp`, and unknown capabilities;
+- cards ambiguous reads and broad parent paths through the existing `card` path.
+
+The Chief still has the manual commands:
 
 1. Lists pending asks (`ask-answer.sh pending`).
 2. Reads the exact request (`ask-answer.sh show <id>`).
@@ -63,7 +69,13 @@ The owner-approved developer experience is that the owner types the sudo passwor
    `sudo-request request --reason "<why>" -- <argv...>`
    The tool prints `id:` and `path:` and sends a best-effort notification summary. Never put secrets in the reason, argv, or notification.
 2. **Review and notify**: the Chief reads the exact request with `sudo-request show <id>` (and `pending` when needed), then notifies the owner with the request id and exact command. Any change to the command requires a new request.
-3. **Open the visible pane**: the Chief opens or reuses a visible terminal pane on the desktop showing the exact pending command with the shell prompt pre-filled for `sudo <argv>`, or prints the exact command there for the owner to run. The owner types the sudo password in that pane.
+3. **Open the visible pane**: the Chief opens a visible `hc` pane running the exact approved command for the owner:
+
+   ```sh
+   hc run --name sudo-request --cwd <dir> --no-notify --bg -- bash -lc 'sudo <argv>; rc=$?; echo "sudo-rc=$rc"; exit $rc'
+   ```
+
+   The pane prints `sudo-rc=<n>` and exits right after the command. Never use a detached `foot` window: it floats over the browser and is invisible in `hc`. The owner types the sudo password in that `hc` pane.
 4. **Owner types the password**: the owner reviews the command, types the sudo password into the pane, and the command runs there. The password never goes through the agent prompt, chat, a structured question, an approval card, argv, environment variables, or a file.
 5. **Verify read-only**: the Chief verifies the actual effect with read-only checks (file hashes and modes, `readlink`, service status, command output) and records the result in the rollout report or log.
 6. **Clear**: the Chief archives the request with `sudo-request clear <id> --reason "<verified outcome>"` after success, failure, or cancellation. Do not leave stale pending requests.

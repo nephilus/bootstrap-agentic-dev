@@ -1,0 +1,16 @@
+PASS launch created scratch copy and evidence dir
+PASS repo audit exits 0 with PASS summary
+PASS repo audit has no FAIL lines
+PASS audit fails when subagent ask invariant breaks
+PASS audit fails when broad ask order invariant breaks
+PASS audit fails when opencode template is invalid JSON
+PASS audit fails when a provenance layer is removed
+PASS audit fails when a secret-like value is injected
+PASS template and doc structure checks pass
+PASS template and doc checks have no FAIL lines
+PASS PR evidence gate accepts complete fixture
+PASS PR evidence gate rejects missing Visual proof
+PASS strict commit evidence accepts resolvable artifact
+PASS strict commit evidence rejects commit without Evidence line
+PASS scratch instance removed by cleanup
+PASS evidence survived cleanup

@@ -28,7 +28,7 @@ journalctl --user -u <service> --since "-24 hours" --no-pager
 
 Check that the hook/multiplexer daemon, credential proxy/ask gateway, local web client, and tidy timer are active or intentionally stopped. Read the last failure lines if a service restarted. A timer that fired without writing a log, or a service in `failed` state, is drift.
 
-Worker-only watchers follow dispatch activity: with a worker active, the `credgate ask-queue` watcher (every 30s) and the `nono policy requests` watcher (every 1m) should be armed and labelled; with no worker, both should be stopped. `chief-ops watch start|stop` owns this and defaults to a `--for 2h` expiry fallback. Finding either watcher running with a 24h window while no worker is active is drift.
+Worker-only watchers follow dispatch activity: with a worker active, the `credgate ask-queue` watcher (every 30s, running `ask-answer.sh auto`) and the `nono policy requests` watcher (every 1m) should be armed and labelled; with no worker, both should be stopped. `chief-ops watch start|stop` owns this and defaults to a `--for 2h` expiry fallback. Finding either watcher running with a 24h window while no worker is active is drift.
 
 Permissions drift in units looks like: a hard-coded personal home path instead of `%h`, a secret in `Environment=` or `ExecStart=`, a missing `NoNewPrivileges=yes` where the service does not need privilege, or an `EnvironmentFile` that is world-readable.
 
