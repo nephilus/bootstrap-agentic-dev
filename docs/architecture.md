@@ -93,7 +93,7 @@ These daemons hold live agent facts (panes, sessions, running tasks). They do no
 
 Four stores hold different facts:
 
-- **Standing board** (`$HOME/.local/state/omp-project-status/board.json`): one row per standing project plus one operations row. Each project row has a subject `<Project>: concise current state` and a description with `Status:`, `Blockers:`, and `Next:` lines. It is updated in place and is read by `chief-ops board render`, `chief-ops project-update`, and the handoff packet.
+- **Standing board** (`$HOME/.local/state/omp-project-status/board.json`): one row per standing project plus one operations row. Each project row has a subject `<project>: concise current state` and a description with `Status:`, `Blockers:`, and `Next:` lines. It is updated in place and is read by `chief-ops board render`, `chief-ops project-update`, and the handoff packet.
 - **Rolling board history** (`$HOME/.local/state/omp-project-status/board-history.db`, SQLite, adjacent to `board.json`): built on Node's `node:sqlite` with no new dependency. Every board mutation appends one row, and the same transaction prunes history to the newest 100 events. The board no longer lives in `state.board` and events are no longer written to `events.jsonl`; both are removed.
 - **Workflow ledger** (`$HOME/.local/state/chief-ops/state.json`): slimmed, with no board and no `events.jsonl`. It holds the merged PR number and SHA, maintenance cadence and outcomes, pending user-visible PRs, and override records. `record-land` reads the merged PR and CI facts through the forge and updates the ledger in place. `chief-ops state validate` validates it.
 - **Live task records**: owned by the multiplexer or harness for active work units, verifiers, and timers. Completed work is deleted from live tasks after landing.
@@ -106,17 +106,33 @@ The board is a projection. The ledger is the local source of truth for landing a
 
 The daily 09:00 Chief review (`$HOME/.moshi/chief/DAILY-REVIEW.md`) writes `$HOME/.moshi/chief/reviews/<YYYY-MM-DD>.md`, cleans the standing board to exactly one pending row per standing project plus one reminders row, and rationalizes `MEMORY.md`. The note holds the why/how layer only: no board snapshots, PR/SHA/CI status, or dated session logs.
 
+## Chief support tooling
+
+The self-built Chief support tooling is a coherent set of repositories. Each repo owns one part of the operating loop, and the Chief consumes them through the contracts documented here. The blueprint stays project-generic and links to the tooling rather than copying its implementation.
+
+| Tooling repo | What it provides to the Chief |
+| --- | --- |
+| [`agent-sandbox`](https://github.com/nephilus/agent-sandbox) | nono sandbox profiles and worker shims, credgate credential proxy and ask-queue helper, `sudo-request`, worker registry and host scripts. |
+| [`chief-ops`](https://github.com/nephilus/chief-ops) | Chief operating contract, `record-land` workflow ledger, dispatch gate, board render, `project-update`, deterministic handoff packet, `watch` worker-only watcher helper, harness extensions. |
+| [`pstack-setup`](https://github.com/nephilus/pstack-setup) | pstack install, evidence-check commit/PR gate, `capture-proof` visual-proof helper, pre-push gate, PR template and CI evidence workflow, verification-skill scaffolding. |
+| [`omp-project-status`](https://github.com/nephilus/omp-project-status) | Standing board extension for the omp Chief, SQLite rolling board history, migration CLI. |
+| [`opencode-project-status`](https://github.com/nephilus/opencode-project-status) | OpenCode board plugin and TUI status panel. |
+| [`hc-tidy`](https://github.com/nephilus/hc-tidy) | Headless idle-pane tidy CLI and systemd timer examples for the pane cleanup backstop. |
+| [`bootstrap-agentic-dev`](https://github.com/nephilus/bootstrap-agentic-dev) | This blueprint: architecture and workflow docs, sanitized starter templates, audit script, provenance, and verification skill. |
+
 ## Layer repos
+
+The layer repos are the same set as [Chief support tooling](#chief-support-tooling), grouped here by subsystem ownership.
 
 | Repo | What it owns |
 | --- | --- |
-| `agent-sandbox` | Shared nono profile, worker shims, credgate proxy and policy, ask-answer helper, `sudo-request`, root helpers, authority and sandbox docs. |
-| `chief-ops` | Chief operating contract, workflow ledger and board history, `record-land`, dispatch gate, board render, project-update renderer, watcher arming, deterministic handoff packet and harness extensions. |
-| `pstack-setup` | pstack install, `evidence-check.mjs`, `capture-proof`, pre-push gate, PR template and CI evidence workflow, verification-skill examples. |
-| `omp-project-status` | omp board extension, SQLite board history, migration CLI, and Chief pilot tooling. |
-| `opencode-project-status` | OpenCode board plugin and TUI status panel. |
-| `hc-tidy` | Headless idle-pane tidy CLI and systemd timer examples. |
-| `bootstrap-agentic-dev` (this repo) | Blueprint docs, sanitized starter templates, audit script, provenance, and this repo's verification skill. |
+| [`agent-sandbox`](https://github.com/nephilus/agent-sandbox) | Shared nono profile, worker shims, credgate proxy and policy, ask-answer helper, `sudo-request`, root helpers, authority and sandbox docs. |
+| [`chief-ops`](https://github.com/nephilus/chief-ops) | Chief operating contract, workflow ledger and board history, `record-land`, dispatch gate, board render, project-update renderer, watcher arming, deterministic handoff packet and harness extensions. |
+| [`pstack-setup`](https://github.com/nephilus/pstack-setup) | pstack install, `evidence-check.mjs`, `capture-proof`, pre-push gate, PR template and CI evidence workflow, verification-skill examples. |
+| [`omp-project-status`](https://github.com/nephilus/omp-project-status) | omp board extension, SQLite board history, migration CLI, and Chief pilot tooling. |
+| [`opencode-project-status`](https://github.com/nephilus/opencode-project-status) | OpenCode board plugin and TUI status panel. |
+| [`hc-tidy`](https://github.com/nephilus/hc-tidy) | Headless idle-pane tidy CLI and systemd timer examples. |
+| [`bootstrap-agentic-dev`](https://github.com/nephilus/bootstrap-agentic-dev) (this repo) | Blueprint docs, sanitized starter templates, audit script, provenance, and this repo's verification skill. |
 
 ## Work-unit data flow
 

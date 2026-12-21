@@ -1,6 +1,6 @@
 # Work-unit workflow
 
-A work unit is one small branch-and-PR change with a finish condition, a required evidence artifact, and an independent verifier. The Chief coordinates; a fresh sandboxed worker implements; a separate fresh verifier checks the result.
+A work unit is one small branch-and-PR change with a finish condition, a required evidence artifact, and an independent verifier. The Chief coordinates; a fresh sandboxed worker implements; a separate fresh verifier checks the result. The self-built tooling behind these steps is grouped in [Chief support tooling](architecture.md#chief-support-tooling), with links to each repo.
 
 ## Chief runtime and state reload
 
@@ -27,7 +27,7 @@ Record the PASS output in the live task. The repo must have:
 - `.github/pull_request_template.md` with the mandatory pstack sections (`Finish condition`, `Verification` or `Evidence`, `Independent verifier`, `Deferrals`);
 - `.agents/skills/verify-<app>/SKILL.md` with `Launch`, `Doctor`, `Drive`, `Evidence`, `Cleanup`, and `Helpers` sections, a `features/` map with `README.md` and at least one feature file, and a helper under `scripts/`.
 
-If the gate fails, bootstrapping the scaffolding is part of the work unit. Never skip PR or evidence gates and never accept "the project has none" without a written owner-approved exemption at `.pstack/verify-exemption.md`.
+If the gate fails, bootstrapping the scaffolding is part of the work unit. Never skip PR or evidence gates and never accept "the project has none" without a written owner-approved exemption at `.pstack/verify-exemption.md`. [`pstack-setup`](https://github.com/nephilus/pstack-setup) ships this gate and the verification-skill scaffolding.
 
 ## 2. Fresh-worker brief
 
@@ -53,7 +53,7 @@ A brief also states:
 1. Create or claim the live task and set it `in_progress` with the finish condition before launching anything.
 2. Resolve the worker from the registry:
    `python3 $HOME/.agents/skills/chief-dispatch/scripts/workers.py resolve --role builder --project <repo>`
-   Resolution order is explicit `--worker <name>` > `[projects]` > `[roles]` > `default`. The worker harness comes from `$HOME/.agents/workers.toml`, whose default is `pi`.
+   Resolution order is explicit `--worker <name>` > `[projects]` > `[roles]` > `default`. The worker harness comes from `$HOME/.agents/workers.toml`, whose default is `pi`. The sandbox, ask queue, and worker registry come from [`agent-sandbox`](https://github.com/nephilus/agent-sandbox); the watcher helper comes from [`chief-ops`](https://github.com/nephilus/chief-ops).
 3. Launch:
    `moshi-hook chief launch <agent> <dir> "<brief>"`
    Use the worker's `agent` field as the first argument.
@@ -90,7 +90,7 @@ node enforce/evidence-check.mjs commits --repo . --range origin/main..HEAD --str
 node enforce/evidence-check.mjs pr --repo . --body /tmp/pr-body.md
 ```
 
-Every branch commit carries resolvable `Evidence:` lines (`artifact:` under the commit tree, `command:` resolving outside CI, or `visual:` media). Evidence reports are committed under `verification/artifacts/`, never left untracked.
+Every branch commit carries resolvable `Evidence:` lines (`artifact:` under the commit tree, `command:` resolving outside CI, or `visual:` media). Evidence reports are committed under `verification/artifacts/`, never left untracked. [`pstack-setup`](https://github.com/nephilus/pstack-setup) provides `evidence-check.mjs`, the pre-push gate, and the PR template.
 
 ## 6. CI green
 
@@ -108,7 +108,7 @@ After merge, record the landing through the workflow ledger:
 chief-ops record-land --repo <path> --pr <number> --user-visible <yes|no>
 ```
 
-It reads the merged PR and successful main CI through the forge, refuses mismatched or pending PRs, writes the slim ledger (`$HOME/.local/state/chief-ops/state.json`) atomically with private modes, and records the merged PR number and SHA in place. There is no `events.jsonl` and no board inside the ledger. Overrides require both an override actor and an override reason. It does not reset maintenance outcomes.
+It reads the merged PR and successful main CI through the forge, refuses mismatched or pending PRs, writes the slim ledger (`$HOME/.local/state/chief-ops/state.json`) atomically with private modes, and records the merged PR number and SHA in place. There is no `events.jsonl` and no board inside the ledger. Overrides require both an override actor and an override reason. It does not reset maintenance outcomes. [`chief-ops`](https://github.com/nephilus/chief-ops) owns `record-land` and the ledger.
 
 ## 9. Teardown panes
 
@@ -119,7 +119,7 @@ hc kill <pane>
 hc rm <pane>
 ```
 
-Confirm the pane is idle/finished and is not the Chief or an active builder/verifier first. Do not leave finished panes idle for the tidy timer; the tidy timer is the backstop, not the teardown step. Fresh agents are the default. Reuse a builder within the same active unit only for a fix round when costly state lives in that pane, and never reuse a verifier for the change it verified.
+Confirm the pane is idle/finished and is not the Chief or an active builder/verifier first. Do not leave finished panes idle for the tidy timer; the tidy timer is the backstop, not the teardown step. Fresh agents are the default. Reuse a builder within the same active unit only for a fix round when costly state lives in that pane, and never reuse a verifier for the change it verified. [`hc-tidy`](https://github.com/nephilus/hc-tidy) provides the tidy CLI and timer examples.
 
 After the last worker is torn down, cancel the worker-only watchers with `chief-ops watch stop`. No worker means no watcher; do not leave the ask-queue and nono policy watchers armed by hand with a 24h window.
 
@@ -130,16 +130,18 @@ Update the standing board row in the same turn as every handoff, launch, agent r
 Subject format (roughly 80 characters max, no `#<id>` prefix):
 
 ```text
-<Project>: <concise current state>
+<project>: <concise current state>
 ```
 
 Description format:
 
 ```text
-Status: <main SHA, what is live or merged, what is in flight; one or two sentences>
+Status: <concise current state in one or two sentences>
 Blockers: <none | one sentence naming the blocker and what unblocks it>
 Next: <one sentence with the recommended next step or owner decision>
 ```
+
+The board is project-generic: keep this blueprint and its templates free of real project names, repos, and statuses; real rows live only in the local board. [`omp-project-status`](https://github.com/nephilus/omp-project-status) and [`opencode-project-status`](https://github.com/nephilus/opencode-project-status) provide the standing board views and rolling history.
 
 Write `Blockers: none` explicitly when clear. Never set a standing row to `in_progress` or `completed`; live work belongs in live task records. Delete any non-board, duplicate, stale, or completed rows. One pending row per standing project plus one operations (reminders) row is the whole standing board.
 
