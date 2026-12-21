@@ -97,6 +97,60 @@ nono = open(nono_path, "r", encoding="utf-8").read() if os.path.isfile(nono_path
 for term in ("agent-sandbox", "credgate", "ask-answer", "sudo-request"):
     check(term in nono, f"templates/nono/README.md mentions {term}")
 
+
+def section_text(text, heading):
+    pattern = rf"^##[ \t]+{re.escape(heading)}[ \t]*\n(.*?)(?=^##[ \t]|\Z)"
+    match = re.search(pattern, text, re.M | re.S)
+    return match.group(1) if match else ""
+
+
+readme_path = os.path.join(root, "README.md")
+readme = open(readme_path, "r", encoding="utf-8").read() if os.path.isfile(readme_path) else ""
+core_section = section_text(readme, "Core technologies")
+core_terms = [
+    "nono sandbox profiles",
+    "credgate credential proxy and ask queue",
+    "Pi/omp harness",
+    "Moshi, moshi-hook, and hc multiplexer daemons",
+    "pstack evidence machinery",
+    "chief-ops workflow ledger and record-land",
+    "GitHub forge and Actions",
+    "plain-file formats and audit",
+]
+core_rows = [line for line in core_section.splitlines() if line.startswith("|")]
+check(
+    "| Technology | What it is | What it does in the loop | Tooling / owner link |" in core_section
+    and len(core_rows) == 10
+    and all(term in core_section for term in core_terms),
+    "README Core technologies has the four-column table with all eight technologies",
+)
+
+tooling_section = section_text(readme, "Self-built tooling")
+tooling_repos = [
+    "agent-sandbox",
+    "chief-ops",
+    "pstack-setup",
+    "omp-project-status",
+    "opencode-project-status",
+    "hc-tidy",
+    "bootstrap-agentic-dev",
+]
+tooling_rows = [line for line in tooling_section.splitlines() if line.startswith("|")]
+check(
+    "| Repo | Role | Loop steps it supports |" in tooling_section
+    and len(tooling_rows) == 9
+    and all(
+        f"[`{repo}`](https://github.com/nephilus/{repo})" in tooling_section
+        for repo in tooling_repos
+    ),
+    "README Self-built tooling has the three-column table linking all seven repos",
+)
+check(
+    "[Core technologies](#core-technologies)" in readme
+    and "[Self-built tooling](#self-built-tooling)" in readme,
+    "README quick links point to the Core technologies and Self-built tooling anchors",
+)
+
 if failures:
     print(f"FAIL: templates check found {failures} failure(s) out of {checks}")
     sys.exit(1)
