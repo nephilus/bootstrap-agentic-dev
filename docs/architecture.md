@@ -37,7 +37,7 @@ Handoff and memory are not auto-loaded. After appointment, restart, compaction, 
 
 Pi live-work tools are `TaskCreate`, `TaskUpdate`, and `TaskList`; the standing board lives in the rpiv-todo `todo`. Moshi work uses `moshi-hook chief tasks|agents|timers|read`, and `/chief-handoff` writes the compaction handoff.
 
-Worker harness selection comes from `$HOME/.agents/workers.toml`, whose default is `pi`. Resolve it with `python3 $HOME/.agents/skills/chief-dispatch/scripts/workers.py resolve --role builder --project <repo>`. Explicit `--worker <name>` overrides `[projects]`, then `[roles]`, then `default`, and the selected worker's `agent` is the first argument to `moshi-hook chief launch <agent> <dir> "<brief>"`.
+Supported worker harnesses are pi (default), omp (MCP/goal/todo-heavy work), and agy (Antigravity CLI, for harder problems). Worker harness selection comes from `$HOME/.agents/workers.toml`, whose default is `pi`; all three are resolved from the registry and launched inside the shared nono profile through their shims. agy follows the same nono profile and shim pattern as pi and is selected explicitly. Resolve the worker with `python3 $HOME/.agents/skills/chief-dispatch/scripts/workers.py resolve --role builder --project <repo>`. Explicit `--worker <name>` overrides `[projects]`, then `[roles]`, then `default`, and the selected worker's `agent` is the first argument to `moshi-hook chief launch <agent> <dir> "<brief>"`.
 
 The Chief never implements project code. Every code change is delegated to a fresh worker so the author and the verifier are separate agents and the context that wrote the change is discardable.
 
@@ -49,7 +49,7 @@ The Chief never implements project code. Every code change is delegated to a fre
 
 ## Sandboxed workers via nono profiles
 
-Workers are fresh agents launched in a repo worktree with a shared sandbox profile. The profile is deny-by-default for host state and secrets, with explicit grants for:
+Workers are fresh agents on pi (default), omp (MCP/goal/todo-heavy work), or agy (Antigravity CLI, for harder problems), launched in a repo worktree with a shared sandbox profile through their shims. The profile is deny-by-default for host state and secrets, with explicit grants for:
 
 - the work tree and temporary directories;
 - language package caches and tool configuration needed to run tests;

@@ -53,7 +53,7 @@ A brief also states:
 1. Create or claim the live task and set it `in_progress` with the finish condition before launching anything.
 2. Resolve the worker from the registry:
    `python3 $HOME/.agents/skills/chief-dispatch/scripts/workers.py resolve --role builder --project <repo>`
-   Resolution order is explicit `--worker <name>` > `[projects]` > `[roles]` > `default`. The worker harness comes from `$HOME/.agents/workers.toml`, whose default is `pi`. The sandbox, ask queue, and worker registry come from [`agent-sandbox`](https://github.com/nephilus/agent-sandbox); the watcher helper comes from [`chief-ops`](https://github.com/nephilus/chief-ops).
+   Resolution order is explicit `--worker <name>` > `[projects]` > `[roles]` > `default`. Supported worker harnesses are pi (default), omp (MCP/goal/todo-heavy work), and agy (Antigravity CLI, for harder problems). The worker harness comes from `$HOME/.agents/workers.toml`, whose default is `pi`; all three launch inside the shared nono profile through their shims, and agy uses the same nono profile and shim pattern and is selected explicitly. The sandbox, ask queue, and worker registry come from [`agent-sandbox`](https://github.com/nephilus/agent-sandbox); the watcher helper comes from [`chief-ops`](https://github.com/nephilus/chief-ops).
 3. Launch:
    `moshi-hook chief launch <agent> <dir> "<brief>"`
    Use the worker's `agent` field as the first argument.

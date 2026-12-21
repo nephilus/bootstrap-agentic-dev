@@ -1,0 +1,3 @@
+$ git -C . -c user.name=Verify -c user.email=verify@example.invalid commit -q -m docs:\ fixture\ with\ evidence -m Evidence:\ artifact:\ README.md\ --\ fixture
+
+exit=0 (expected=0)

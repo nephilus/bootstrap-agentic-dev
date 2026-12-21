@@ -20,12 +20,17 @@ default = "worker-a"
 [workers.worker-a]
 agent = "worker-a"
 label = "Worker A"
-notes = "Default boxed worker. Runs inside the sandbox profile with file, edit, shell, web, and process-only background tools. Use for builders and verifiers."
+notes = "Default boxed worker on the pi harness. Runs inside the sandbox profile with file, edit, shell, web, and process-only background tools. Use for builders and verifiers."
 
 [workers.worker-b]
 agent = "worker-b"
 label = "Worker B"
-notes = "Optional second boxed worker with extra tool surfaces such as MCP, todo, and full background tasks. Use only when a work unit needs those surfaces or a project overrides it."
+notes = "Optional second boxed worker on the omp harness with extra tool surfaces such as MCP, goal, todo, and full background tasks. Use only when a work unit needs those surfaces or a project overrides it."
+
+[workers.worker-c]
+agent = "worker-c"
+label = "Worker C"
+notes = "Optional third boxed worker for harder problems. Runs the sandboxed Antigravity CLI (agy) inside the same nono profile via its shim. Not the default; select it explicitly."
 
 [roles]
 builder = "worker-a"
