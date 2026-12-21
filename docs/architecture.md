@@ -122,17 +122,7 @@ The self-built Chief support tooling is a coherent set of repositories. Each rep
 
 ## Layer repos
 
-The layer repos are the same set as [Chief support tooling](#chief-support-tooling), grouped here by subsystem ownership.
-
-| Repo | What it owns |
-| --- | --- |
-| [`agent-sandbox`](https://github.com/nephilus/agent-sandbox) | Shared nono profile, worker shims, credgate proxy and policy, ask-answer helper, `sudo-request`, root helpers, authority and sandbox docs. |
-| [`chief-ops`](https://github.com/nephilus/chief-ops) | Chief operating contract, workflow ledger and board history, `record-land`, dispatch gate, board render, project-update renderer, watcher arming, deterministic handoff packet and harness extensions. |
-| [`pstack-setup`](https://github.com/nephilus/pstack-setup) | pstack install, `evidence-check.mjs`, `capture-proof`, pre-push gate, PR template and CI evidence workflow, verification-skill examples. |
-| [`omp-project-status`](https://github.com/nephilus/omp-project-status) | omp board extension, SQLite board history, migration CLI, and Chief pilot tooling. |
-| [`opencode-project-status`](https://github.com/nephilus/opencode-project-status) | OpenCode board plugin and TUI status panel. |
-| [`hc-tidy`](https://github.com/nephilus/hc-tidy) | Headless idle-pane tidy CLI and systemd timer examples. |
-| [`bootstrap-agentic-dev`](https://github.com/nephilus/bootstrap-agentic-dev) (this repo) | Blueprint docs, sanitized starter templates, audit script, provenance, and this repo's verification skill. |
+The layer repos are the same set as [Chief support tooling](#chief-support-tooling), which is the single repo-by-repo ownership table. [`docs/loop.md`](loop.md#tooling-map) maps each loop step to those repos and the artifact or state it produces.
 
 ## Work-unit data flow
 

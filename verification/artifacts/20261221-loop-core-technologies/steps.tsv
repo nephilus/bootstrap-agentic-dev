@@ -1,0 +1,21 @@
+launch	VERIFY_RUN_ID=20261221-loop-core-technologies bash .agents/skills/verify-bootstrap-agentic-dev/scripts/verify.sh launch	0	0	launch.log
+doctor	VERIFY_RUN_ID=20261221-loop-core-technologies bash .agents/skills/verify-bootstrap-agentic-dev/scripts/verify.sh doctor	0	0	doctor.log
+audit-pass	bash scripts/audit.sh	0	0	audit-pass.log
+audit-fail-invariant	bash scripts/audit.sh	1	1	audit-fail-invariant.log
+audit-fail-ordering	bash scripts/audit.sh	1	1	audit-fail-ordering.log
+audit-fail-json	bash scripts/audit.sh	1	1	audit-fail-json.log
+audit-fail-provenance	bash scripts/audit.sh	1	1	audit-fail-provenance.log
+audit-fail-secret	bash scripts/audit.sh	1	1	audit-fail-secret.log
+templates	python3 .agents/skills/verify-bootstrap-agentic-dev/scripts/check-templates.py .	0	0	templates.log
+evidence-pr-accept	node enforce/evidence-check.mjs pr --repo . --body /tmp/verify-bootstrap-agentic-dev-20261221-loop-core-technologies/scratch/pr-good.md	0	0	evidence-pr-accept.log
+evidence-pr-reject-quiet	node enforce/evidence-check.mjs pr --repo . --body /tmp/verify-bootstrap-agentic-dev-20261221-loop-core-technologies/scratch/pr-missing-visual.md	1	1	evidence-pr-reject-quiet.log
+evidence-git-init	git -C . init -q	0	0	evidence-git-init.log
+evidence-git-add	git -C . add -A	0	0	evidence-git-add.log
+evidence-commit-base	git -C . -c user.name=Verify -c user.email=verify@example.invalid commit -q -m chore:\ fixture\ base	0	0	evidence-commit-base.log
+evidence-commit-add	git -C . add proof.txt	0	0	evidence-commit-add.log
+evidence-commit-good	git -C . -c user.name=Verify -c user.email=verify@example.invalid commit -q -m docs:\ fixture\ with\ evidence -m Evidence:\ artifact:\ README.md\ --\ fixture	0	0	evidence-commit-good.log
+evidence-commit-accept	node enforce/evidence-check.mjs commits --repo . --range 20965b5098ac02a56f4d6b8b0cb75c063ad52417..HEAD --strict	0	0	evidence-commit-accept.log
+evidence-commit-add-bad	git -C . add no-evidence.txt	0	0	evidence-commit-add-bad.log
+evidence-commit-bad	git -C . -c user.name=Verify -c user.email=verify@example.invalid commit -q -m docs:\ fixture\ without\ evidence	0	0	evidence-commit-bad.log
+evidence-commit-reject	node enforce/evidence-check.mjs commits --repo . --range fb122d9ca957ba498a6444e0029e09eb50da458f..HEAD --strict	1	1	evidence-commit-reject.log
+cleanup	VERIFY_RUN_ID=20261221-loop-core-technologies bash .agents/skills/verify-bootstrap-agentic-dev/scripts/verify.sh cleanup	0	0	cleanup.log
