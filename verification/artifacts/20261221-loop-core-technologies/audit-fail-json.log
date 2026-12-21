@@ -1,0 +1,13 @@
+$ bash scripts/audit.sh
+FAIL: templates/opencode/opencode.json invalid: templates/opencode/opencode.json: invalid JSON (Expecting property name enclosed in double quotes: line 1 column 2 (char 1))
+PASS: templates/opencode/cli.json is valid JSON with a plugins list
+PASS: provenance lists all required layer repos
+PASS: every provenance layer has repo, role, and hex commit SHA
+PASS: provenance has generated_at
+PASS: provenance sources note says this repo is the blueprint, not the layer repos
+PASS: provenance references resolve to existing files and listed layer repos
+PASS: repo is secret-free (29 text files scanned)
+PASS: repo is sanitized: no personal home paths or private IPs (29 text files scanned)
+FAIL: audit found 1 failing check(s) out of 9
+
+exit=1 (expected=1)
