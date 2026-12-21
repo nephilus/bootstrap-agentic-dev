@@ -122,7 +122,7 @@ The self-built Chief support tooling is a coherent set of repositories. Each rep
 
 ## Layer repos
 
-The layer repos are the same set as [Chief support tooling](#chief-support-tooling), which is the single repo-by-repo ownership table. [`docs/loop.md`](loop.md#tooling-map) maps each loop step to those repos and the artifact or state it produces.
+The layer repos are the same set as [Chief support tooling](#chief-support-tooling), which is the detailed repo-by-repo ownership table. [`README.md`](../README.md#self-built-tooling) carries the condensed overview table and [`docs/loop.md`](loop.md#tooling-map) maps each loop step to those repos and the artifact or state it produces.
 
 ## Work-unit data flow
 

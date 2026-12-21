@@ -169,6 +169,8 @@ The loop returns to step 1 for the next unit with updated board, ledger, and mem
 
 ## Core technologies
 
+The [README](../README.md#core-technologies) carries the condensed table; this section keeps the full detail.
+
 - **nono sandbox and OS-level sandbox profiles.** Workers run inside nono with the shared profile from [`agent-sandbox`](https://github.com/nephilus/agent-sandbox). The profile is deny-by-default for host state and secrets, uses seccomp-notify interception for out-of-grant requests, and keeps host writes, sudo, and secrets inaccessible. The profile does not grant the whole home directory because sandbox filesystem rules cannot carve denies out of a granted parent, so narrow grants keep keyrings, proxy state, and agent state unreachable.
 - **credgate credential proxy and ask queue.** `credgate` is a local Unix-socket approval bridge. It checks hard-denied paths and policy rules before any asker runs, injects credentials for approved upstream routes so workers never hold provider keys or connector tokens, and writes out-of-grant asks to a mode-0700 queue directory as mode-0600 request files with a ten-minute deadline. Missing, malformed, or expired answers deny. Every decision is appended to a hash-chained audit log, and a denied-decision hint can surface the denial reason to the worker. The Chief triages with `ask-answer.sh pending`, `show`, `grant`, and `deny`, and uses `card` only for a trade-off. `sudo-request` records the exact privileged argv for owner review and never executes it or calls `sudo`.
 - **Pi worker and Chief harness (`omp` as dormant fallback).** Pi runs a fresh agent per work unit with a brief-first launch, while workers are resolved from the registry in `$HOME/.agents/workers.toml`. Fresh agents discard context drift and keep the author and verifier separate. The Chief runs Pi 1.10.0 in `$HOME/.moshi/chief` with profile model `deepseek-flash` and thinking high; omp at `$HOME/.omp/profiles/chief` is the dormant fallback. Handoff and memory are not auto-loaded: after appointment, restart, compaction, or `/clear`, run `moshi-hook chief memory` and `moshi-hook chief tasks` and read the standing board.
@@ -180,7 +182,7 @@ The loop returns to step 1 for the next unit with updated board, ledger, and mem
 
 ## Tooling map
 
-The self-built tooling is seven repositories. Each row maps a loop step to the repo that owns its tooling and the artifact or state that step produces. The repo-by-repo role list is in [architecture.md](architecture.md#chief-support-tooling).
+The self-built tooling is seven repositories. Each row maps a loop step to the repo that owns its tooling and the artifact or state that step produces. The condensed repo-by-repo overview is in the [README](../README.md#self-built-tooling); the detailed role list is in [architecture.md](architecture.md#chief-support-tooling).
 
 | Loop step | Tooling repo | Artifact or state produced |
 | --- | --- | --- |

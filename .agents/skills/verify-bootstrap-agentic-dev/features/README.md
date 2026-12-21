@@ -51,6 +51,7 @@ It then uses exactly four H2 sections in this order.
 - [Audit script](./audit-script.md) covers the clean repo audit, broken policy invariants, invalid
   JSON, broken provenance, and an injected secret-like value.
 - [Templates and docs](./templates.md) covers required files, JSON validity, placeholder values,
-  worker registry shape, AGENTS contract coverage, systemd placeholders, and nono pointer.
+  worker registry shape, AGENTS contract coverage, systemd placeholders, nono pointer, and README
+  core technologies and self-built tooling tables.
 - [Evidence gate](./evidence-gate.md) covers a passing PR body, a rejected missing-visual PR body,
   accepted strict commit evidence, and a rejected commit with no evidence line.

@@ -2,8 +2,9 @@
 
 The starter templates under `templates/` and the docs under `docs/` carry the blueprint shape:
 an OpenCode permissions/policies starter, a worker registry, an agent contract, user-level systemd
-examples, and a pointer to `agent-sandbox`. The check validates their structure and placeholders
-without touching the network or a live host.
+examples, and a pointer to `agent-sandbox`. The README carries the core technologies table and the
+self-built tooling table. The check validates their structure and placeholders without touching the
+network or a live host.
 
 ## Sub-features
 
@@ -19,6 +20,9 @@ without touching the network or a live host.
 - `systemd-placeholders` checks every unit example uses `%h` and has no literal home path.
 - `nono-pointer` checks the nono README names `agent-sandbox`, `credgate`, `ask-answer`, and
   `sudo-request`.
+- `readme-tables` checks `README.md` has the `Core technologies` table with the four expected columns
+  and all eight technologies, the `Self-built tooling` table linking all seven repos with the three
+  expected columns, and quick links to both section anchors.
 
 ## How to get to it (user POV)
 
@@ -53,3 +57,5 @@ Preconditions:
   `[projects.` shape in the file text.
 - Systemd examples use `%h` for home paths. A literal `/home/<name>/` fails both the template check
   and the audit sanitization check.
+- The README table check matches the exact section headings, column headers, row counts, and GitHub
+  links. Renaming a heading or adding a row requires updating the check and this feature file.
