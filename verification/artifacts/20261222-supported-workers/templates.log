@@ -1,0 +1,56 @@
+$ python3 .agents/skills/verify-bootstrap-agentic-dev/scripts/check-templates.py .
+PASS: required file exists: README.md
+PASS: required file exists: docs/loop.md
+PASS: required file exists: docs/architecture.md
+PASS: required file exists: docs/authority-model.md
+PASS: required file exists: docs/permissions.md
+PASS: required file exists: docs/workflow.md
+PASS: required file exists: docs/auditing.md
+PASS: required file exists: templates/opencode/opencode.json
+PASS: required file exists: templates/opencode/cli.json
+PASS: required file exists: templates/agents/AGENTS.md
+PASS: required file exists: templates/agents/workers.toml
+PASS: required file exists: templates/systemd/agent-hook.service
+PASS: required file exists: templates/systemd/local-web-client.service
+PASS: required file exists: templates/systemd/tidy.service
+PASS: required file exists: templates/systemd/tidy.timer
+PASS: required file exists: templates/nono/README.md
+PASS: required file exists: scripts/audit.sh
+PASS: required file exists: provenance.json
+PASS: valid JSON: templates/opencode/opencode.json
+PASS: valid JSON: templates/opencode/cli.json
+PASS: valid JSON: provenance.json
+PASS: opencode template has providers/permissions/policies/agents
+PASS: opencode template uses placeholder provider API key
+PASS: opencode template uses literal none for local provider
+PASS: workers.toml has default
+PASS: workers.toml has [workers.<name>]
+PASS: workers.toml has [roles]
+PASS: workers.toml documents [projects] override shape
+PASS: AGENTS template covers finish condition
+PASS: AGENTS template covers visual proof
+PASS: AGENTS template covers fresh workers
+PASS: AGENTS template covers branch and PR
+PASS: AGENTS template covers evidence gate
+PASS: AGENTS template covers host safety
+PASS: AGENTS template covers sudo-request
+PASS: AGENTS template covers nono denial handling
+PASS: AGENTS template covers skill routing
+PASS: templates/systemd/agent-hook.service uses %h placeholder
+PASS: templates/systemd/agent-hook.service has no literal home path
+PASS: templates/systemd/local-web-client.service uses %h placeholder
+PASS: templates/systemd/local-web-client.service has no literal home path
+PASS: templates/systemd/tidy.service uses %h placeholder
+PASS: templates/systemd/tidy.service has no literal home path
+PASS: templates/systemd/tidy.timer uses %h placeholder
+PASS: templates/systemd/tidy.timer has no literal home path
+PASS: templates/nono/README.md mentions agent-sandbox
+PASS: templates/nono/README.md mentions credgate
+PASS: templates/nono/README.md mentions ask-answer
+PASS: templates/nono/README.md mentions sudo-request
+PASS: README Core technologies has the four-column table with all eight technologies
+PASS: README Self-built tooling has the three-column table linking all seven repos
+PASS: README quick links point to the Core technologies and Self-built tooling anchors
+PASS: templates and docs check clean (52 checks passed)
+
+exit=0 (expected=0)
