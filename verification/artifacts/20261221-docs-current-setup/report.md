@@ -565,3 +565,35 @@ PASS: audit clean (22 checks passed)
 ```
 
 The five negative audit fixtures, the PR body acceptance/rejection gate, and the strict commit acceptance/rejection gate also passed in the scratch copy; see Commands and exit codes and Assertions above.
+
+## Fix round: project-generic docs and Chief support tooling
+
+Docs commit `a23b6d3` on branch `docs/current-setup` applied two owner directions.
+
+### Project-generic scan
+
+Scanned `docs/*.md`, `README.md`, `templates/`, and `provenance.json` for named projects, per-project statuses, real repo examples, and per-project context. No specific project name, repo example, or per-project status was present. The remaining project-specific placeholders were genericized:
+
+- Board subject format uses `<project>: concise current state` in `docs/architecture.md`, `docs/workflow.md`, and `templates/agents/AGENTS.md`.
+- Board description format uses `Status: <concise current state in one or two sentences>` in `docs/workflow.md`.
+- `docs/workflow.md` states that the board is project-generic and that real rows live only in the local board.
+- Host, layer, and tooling names stay only where they name the tooling layers themselves.
+
+### Chief support tooling section
+
+`docs/architecture.md` gained a `## Chief support tooling` section listing the six self-built layer repos and this blueprint repo, each with its GitHub link and one line on what it provides to the Chief: `agent-sandbox`, `chief-ops`, `pstack-setup`, `omp-project-status`, `opencode-project-status`, `hc-tidy`, and `bootstrap-agentic-dev`. The `## Layer repos` table now carries the same GitHub links and points at that section. `README.md` links the section from Quick links, and `docs/workflow.md` references it at the top and in the repo-readiness, evidence, record-land, teardown, and board sections.
+
+### Fix-round verification commands
+
+| Check | Exact command | Result |
+| --- | --- | --- |
+| Clean audit (final log) | `bash scripts/audit.sh` | exit 0, `PASS: audit clean (22 checks passed)`, 105 text files scanned; log [audit-pass-final.log](audit-pass-final.log) |
+| Template and doc structure | `python3 .agents/skills/verify-bootstrap-agentic-dev/scripts/check-templates.py .` | exit 0, `PASS: templates and docs check clean (48 checks passed)` |
+| Fresh verify harness | `VERIFY_RUN_ID=20261221-docs-current-setup-fix1 bash .agents/skills/verify-bootstrap-agentic-dev/scripts/verify.sh launch`, then `doctor`, `drive all`, `cleanup`, `proof` | exit 0 for every step, 16 `PASS` assertions, 21 step rows, audit clean at 22 checks, templates clean at 48 checks, PR and commit evidence gate acceptance and rejection fixtures passed, scratch instance removed |
+| Evidence report (fresh run) | `verification/artifacts/20261221-docs-current-setup-fix1/report.md` | committed proof run report for the fix round |
+
+The fresh run used a new `VERIFY_RUN_ID=20261221-docs-current-setup-fix1` and left its own evidence directory intact with logs, `steps.tsv`, `assertions.log`, `report.md`, and `visual-proof/audit.png` plus `index.md`.
+
+### Refreshed visual proof
+
+The prior `visual-proof/audit.png` rendered the original run output at 59 scanned text files. The fix-round tree adds the fresh run artifacts and this report section, so the visual proof was refreshed from the final clean audit log at 105 scanned text files: [audit-pass-final.log](audit-pass-final.log) captured at `2026-12-21T11:27:04Z` into [visual-proof/audit.png](visual-proof/audit.png). The capture command, timestamp, and limits are recorded in [visual-proof/index.md](visual-proof/index.md).

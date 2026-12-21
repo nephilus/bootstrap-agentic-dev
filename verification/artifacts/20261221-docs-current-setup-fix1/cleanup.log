@@ -1,0 +1,30 @@
+$ VERIFY_RUN_ID=20261221-docs-current-setup-fix1 bash .agents/skills/verify-bootstrap-agentic-dev/scripts/verify.sh cleanup
+PASS scratch instance removed: /tmp/verify-bootstrap-agentic-dev-20261221-docs-current-setup-fix1
+PASS evidence survived cleanup: verification/artifacts/20261221-docs-current-setup-fix1/
+evidence files:
+assertions.log
+audit-fail-invariant.log
+audit-fail-json.log
+audit-fail-ordering.log
+audit-fail-provenance.log
+audit-fail-secret.log
+audit-pass.log
+cleanup.log
+doctor.log
+evidence-commit-accept.log
+evidence-commit-add-bad.log
+evidence-commit-add.log
+evidence-commit-bad.log
+evidence-commit-base.log
+evidence-commit-good.log
+evidence-commit-reject.log
+evidence-git-add.log
+evidence-git-init.log
+evidence-pr-accept.log
+evidence-pr-reject-quiet.log
+launch.log
+steps.tsv
+templates.log
+visual-proof/audit.png
+visual-proof/index.md
+exit=0
