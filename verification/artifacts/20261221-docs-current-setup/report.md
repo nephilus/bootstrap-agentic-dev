@@ -597,3 +597,12 @@ The fresh run used a new `VERIFY_RUN_ID=20261221-docs-current-setup-fix1` and le
 ### Refreshed visual proof
 
 The prior `visual-proof/audit.png` rendered the original run output at 59 scanned text files. The fix-round tree adds the fresh run artifacts and this report section, so the visual proof was refreshed from the final clean audit log at 105 scanned text files: [audit-pass-final.log](audit-pass-final.log) captured at `2026-12-21T11:27:04Z` into [visual-proof/audit.png](visual-proof/audit.png). The capture command, timestamp, and limits are recorded in [visual-proof/index.md](visual-proof/index.md).
+
+### Ship and evidence gates
+
+| Check | Exact command | Result |
+| --- | --- | --- |
+| Repo ship readiness | `$HOME/.agents/skills/chief-dispatch/scripts/check-repo-ready.sh . --ship` | exit 0, all `PASS:` lines, `READY: . (ship mode)` including `strict commit evidence resolves for origin/main..HEAD` and `committed verification artifacts exist under verification/artifacts/` |
+| Strict commit evidence | `node enforce/evidence-check.mjs commits --repo . --range origin/main..HEAD --strict` | exit 0, `evidence OK` for `origin/main..555f516` |
+
+The ship readiness gate ran on the clean branch tree after the evidence commit `555f516`; the strict commit evidence gate resolves every commit in `origin/main..HEAD` and is rerun after this report update.
