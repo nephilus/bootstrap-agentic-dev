@@ -1,0 +1,3 @@
+$ git -C . add no-evidence.txt
+
+exit=0 (expected=0)

@@ -31,6 +31,7 @@ Status: blueprint. The layer repos own implementation; this repo owns the explan
 ## Quick links
 
 - [docs/architecture.md](docs/architecture.md) — layers, data flow, and why each piece exists.
+- [Chief support tooling](docs/architecture.md#chief-support-tooling): the self-built layer repos, each with a GitHub link and one line on what it provides to the Chief.
 - [docs/authority-model.md](docs/authority-model.md) — Chief, sandboxed worker, and VM/rollout verifier lanes; root `sudo-request` flow.
 - [docs/permissions.md](docs/permissions.md) — OpenCode permissions and policies starter, hard-deny rules, and how to audit them.
 - [docs/workflow.md](docs/workflow.md) — repo-readiness gate, fresh-worker brief, launch, verifier, PR gates, merge, record-land, teardown, board update.
