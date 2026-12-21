@@ -1,0 +1,4 @@
+$ node enforce/evidence-check.mjs commits --repo . --range a93f99dacabb9dc833961092c5cd877ed4ebc2d8..HEAD --strict
+FAIL: ba53e7c7a488 (docs: fixture without evidence): strict mode requires an Evidence: line
+
+exit=1 (expected=1)

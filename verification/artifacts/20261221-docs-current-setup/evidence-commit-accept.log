@@ -1,0 +1,4 @@
+$ node enforce/evidence-check.mjs commits --repo . --range 04776fe03daac2ecb82ca9c6df706ef62cf2f4dc..HEAD --strict
+evidence OK
+
+exit=0 (expected=0)
