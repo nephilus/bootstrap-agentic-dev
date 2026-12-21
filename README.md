@@ -1,48 +1,51 @@
 # bootstrap-agentic-dev
 
-Blueprint for an agentic development setup built from small, auditable layers: an unsandboxed Chief TUI orchestrator on the host, a fleet of fresh workers sandboxed by nono profiles, a credential proxy and ask queue that keep secrets out of the sandbox, a pane multiplexer and task daemon that wake the Chief instead of polling, and an evidence-gated workflow (brief, launch, verify, PR, record-land). This repo documents the reference architecture, ships sanitized starter templates and an audit script, and points at the layer repos that own each piece.
+Blueprint for an agentic development setup organized around one loop: an owner brief or issue becomes a verified, merged change, recorded in the ledger and reflected on the standing board, before the next unit starts. The unsandboxed Chief coordinates on the host. Each work unit gets a fresh sandboxed worker, then a separate fresh verifier, and every commit and PR carries mechanical evidence. This repo documents the loop, the core technologies behind it, the tooling that owns each step, sanitized starter templates, an audit script, and links to the layer repos that own the implementation.
 
 Status: blueprint. The layer repos own implementation; this repo owns the explanation and starter shape.
 
-## Layer diagram
+## Loop at a glance
 
 ```text
-+------------------------------------------------------------------+
-| Chief (unsandboxed TUI orchestrator on the host)                 |
-| plans work, writes briefs, launches workers, triages asks,       |
-| reviews evidence, opens and merges PRs after a fresh verifier    |
-+----------------+----------------------------------+--------------+
-                 | moshi-hook chief launch          | ask-queue triage
-                 v                                  v
-+-------------------------------+     +----------------------------+
-| Worker fleet (fresh pi/omp    |     | credgate credential proxy  |
-| agents in nono profiles)      |---->| + ask queue                |
-| repo worktrees, root-free     |     | injects approved creds,    |
-| checks, commits, evidence     |     | hard-denies secrets/state, |
-+----------------+--------------+     | queues asks for 10 minutes |
-                 | commits / PR       +----------------------------+
-                 v
-+------------------------------------------------------------------+
-| Layer repos: agent-sandbox, chief-ops, pstack-setup,             |
-| omp-project-status, opencode-project-status, hc-tidy             |
-+------------------------------------------------------------------+
+Owner brief / issue
+     |  standing rules: AGENTS.md thin TOC + $HOME/.agents/docs/*, MEMORY.md
+     v
+[1] Triage + readiness gate --- chief-dispatch skill, check-repo-ready.sh, verify-<app>
+     v
+[2] Fresh brief + launch --- workers.toml registry, moshi-hook chief launch, pi/omp
+     v
+[3] Implement in nono --- nono profile, credgate proxy + ask queue, sudo-request, watch start
+     v
+[4] Evidence + verifier --- fresh verifier agent, verify-<app> harness, capture-proof, evidence gate
+     v
+[5] PR + CI gates --- evidence-check.mjs (commit + PR), GitHub Actions, pull_request_template
+     v
+[6] Merge + record-land --- chief-ops record-land, state.json ledger, board + history
+     v
+[7] Teardown + board --- hc kill/rm, hc-tidy backstop, watch stop, project-update, handoff
+     v
+Next unit / daily 09:00 review --- DAILY-REVIEW.md, board cleanup, MEMORY.md rationalization
 ```
+
+The full loop with commands, owners, and state per step is in [docs/loop.md](docs/loop.md). The architecture and layer ownership are in [docs/architecture.md](docs/architecture.md).
 
 ## Quick links
 
-- [docs/architecture.md](docs/architecture.md) — layers, data flow, and why each piece exists.
+- [docs/loop.md](docs/loop.md) - the agentic development loop end to end, the tooling that supports each step, core technologies, and the tooling map.
+- [Core technologies](docs/loop.md#core-technologies) - nono sandbox, credgate proxy and ask queue, Pi harness, Moshi/hc multiplexer, pstack evidence, chief-ops ledger, GitHub forge and Actions, and plain-file state formats.
+- [docs/architecture.md](docs/architecture.md) - layers, data flow, and why each piece exists.
 - [Chief support tooling](docs/architecture.md#chief-support-tooling): the self-built layer repos, each with a GitHub link and one line on what it provides to the Chief.
-- [docs/authority-model.md](docs/authority-model.md) — Chief, sandboxed worker, and VM/rollout verifier lanes; root `sudo-request` flow.
-- [docs/permissions.md](docs/permissions.md) — OpenCode permissions and policies starter, hard-deny rules, and how to audit them.
-- [docs/workflow.md](docs/workflow.md) — repo-readiness gate, fresh-worker brief, launch, verifier, PR gates, merge, record-land, teardown, board update.
-- [docs/auditing.md](docs/auditing.md) — periodic drift, policy, provenance, and secret audits and how to run `scripts/audit.sh`.
-- [templates/opencode/](templates/opencode/) — sanitized `opencode.json` permissions/policies starter and `cli.json` plugin shape.
-- [templates/agents/](templates/agents/) — sanitized `AGENTS.md` agent contract and `workers.toml` registry.
-- [templates/systemd/](templates/systemd/) — user-level unit examples for a hook daemon, a loopback web client, and a tidy timer.
-- [templates/nono/](templates/nono/) — pointer to the `agent-sandbox` repo for profile schema, credgate, and ask queue.
-- [scripts/audit.sh](scripts/audit.sh) — self-contained policy, provenance, and secret audit.
-- [provenance.json](provenance.json) — layer repos and the commits this blueprint was read from.
-- [.agents/skills/verify-bootstrap-agentic-dev/SKILL.md](.agents/skills/verify-bootstrap-agentic-dev/SKILL.md) — repo verification skill and feature map.
+- [docs/authority-model.md](docs/authority-model.md) - Chief, sandboxed worker, and VM/rollout verifier lanes; root `sudo-request` flow.
+- [docs/permissions.md](docs/permissions.md) - OpenCode permissions and policies starter, hard-deny rules, and how to audit them.
+- [docs/workflow.md](docs/workflow.md) - repo-readiness gate, fresh-worker brief, launch, verifier, PR gates, merge, record-land, teardown, board update.
+- [docs/auditing.md](docs/auditing.md) - periodic drift, policy, provenance, and secret audits and how to run `scripts/audit.sh`.
+- [templates/opencode/](templates/opencode/) - sanitized `opencode.json` permissions/policies starter and `cli.json` plugin shape.
+- [templates/agents/](templates/agents/) - sanitized `AGENTS.md` agent contract and `workers.toml` registry.
+- [templates/systemd/](templates/systemd/) - user-level unit examples for a hook daemon, a loopback web client, and a tidy timer.
+- [templates/nono/](templates/nono/) - pointer to the `agent-sandbox` repo for profile schema, credgate, and ask queue.
+- [scripts/audit.sh](scripts/audit.sh) - self-contained policy, provenance, and secret audit.
+- [provenance.json](provenance.json) - layer repos and the commits this blueprint was read from.
+- [.agents/skills/verify-bootstrap-agentic-dev/SKILL.md](.agents/skills/verify-bootstrap-agentic-dev/SKILL.md) - repo verification skill and feature map.
 
 ## Run the audit
 

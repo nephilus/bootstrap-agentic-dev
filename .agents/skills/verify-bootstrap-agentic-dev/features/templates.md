@@ -7,8 +7,8 @@ without touching the network or a live host.
 
 ## Sub-features
 
-- `required-files` checks all required docs, templates, `scripts/audit.sh`, and `provenance.json`
-  exist.
+- `required-files` checks all required docs (including the loop-first `docs/loop.md`), templates,
+  `scripts/audit.sh`, and `provenance.json` exist.
 - `json-valid` parses `templates/opencode/opencode.json`, `templates/opencode/cli.json`, and
   `provenance.json`.
 - `opencode-shape` checks the four top-level sections and placeholder provider keys

@@ -22,6 +22,7 @@ def check(cond, message):
 
 required = [
     "README.md",
+    "docs/loop.md",
     "docs/architecture.md",
     "docs/authority-model.md",
     "docs/permissions.md",

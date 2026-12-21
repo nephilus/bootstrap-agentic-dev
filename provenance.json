@@ -35,6 +35,14 @@
     }
   },
   "references": {
+    "docs/loop.md": [
+      "agent-sandbox",
+      "chief-ops",
+      "pstack-setup",
+      "omp-project-status",
+      "opencode-project-status",
+      "hc-tidy"
+    ],
     "docs/architecture.md": [
       "agent-sandbox",
       "chief-ops",
